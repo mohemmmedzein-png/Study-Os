@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your local-first study workspace">
+  <title>StudyOS — Study workspace</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-action="dashboard"><span class="brand-mark">S<span>.</span></span><span>StudyOS<small>PERSONAL WORKSPACE</small></span></a>
+    <nav aria-label="Main navigation">
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-item" data-action="dashboard" data-nav="dashboard"><span class="nav-icon">◫</span>Overview</button>
+      <button class="nav-item" data-action="library" data-nav="library"><span class="nav-icon">▤</span>Knowledge library</button>
+      <button class="nav-item" data-action="review" data-nav="review"><span class="nav-icon">◉</span>Review queue <span id="nav-due" class="nav-count"></span></button>
+      <div class="nav-label subject-label">SUBJECTS<button aria-label="Add subject" data-action="new-subject" class="icon-btn">+</button></div>
+      <div id="subject-nav"></div>
+    </nav>
+    <div class="sidebar-bottom"><div class="status-dot"></div><div><strong id="provider">Local workspace</strong><small id="provider-detail">Your data stays here</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" data-action="menu" aria-label="Toggle navigation">☰</button>
+      <div class="crumb" id="crumb">Workspace <span>/</span> Overview</div>
+      <div class="header-end"><span class="local-pill"><span></span> Local-first</span><div class="avatar" aria-label="Personal workspace">S</div></div>
+    </header>
+    <main id="main" tabindex="-1"><div class="loading">Loading your workspace…</div></main>
+  </div>
+  <dialog id="modal"><div class="dialog-inner" id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>StudyOS requires JavaScript to use the workspace.</noscript>
+</body>
+</html>
