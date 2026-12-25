@@ -18,6 +18,8 @@ Screenshots captured by the actual Chromium smoke tests: [browser-only demo scre
 
 ## Try it without installation
 
+**[Open the live StudyOS demo](https://mohemmmedzein-png.github.io/Study-Os/)** — no download, account or API key required. This uses the browser-only sample workspace.
+
 Download [the standalone demo](docs/index.html) using GitHub's **Download raw file** button, then open it in a modern browser. It starts with original sample learning materials, notes and cards. Try the notebook, evidence search and review queue; use **Reset demo** on the dashboard to restore the sample.
 
 The demo uses the same UI with a browser-only storage adapter. It is deliberately sandboxed from the Python app: changes stay in browser storage (or memory if storage is unavailable). It makes no network requests and does not use an AI provider or extract PDFs. Do not use it for important notes unless you export them.
