@@ -1,5 +1,7 @@
 # StudyOS
 
+[![CI](https://github.com/mohemmmedzein-png/Study-Os/actions/workflows/ci.yml/badge.svg)](https://github.com/mohemmmedzein-png/Study-Os/actions/workflows/ci.yml)
+
 **A local-first learning workspace for serious independent study.**
 
 Maintainer: Mohammed Zein
@@ -7,6 +9,12 @@ Maintainer: Mohammed Zein
 StudyOS turns your own textbooks, lecture transcripts and notes into a searchable subject library, editable notebooks and active-recall flashcards. It works without a cloud account or AI key. Configure an OpenAI-compatible endpoint if you want synthesized notes and a source-grounded AI tutor.
 
 > **Status:** v0.2.0 — working MVP with a standalone browser demo. This is a single-user application designed for your own computer, not a hosted multi-user service.
+
+## Application preview
+
+![StudyOS dashboard with sample study materials](docs/screenshots/dashboard.png)
+
+Screenshots captured by the actual Chromium smoke tests: [browser-only demo screenshot](docs/screenshots/demo.png) · [successful test run](https://github.com/mohemmmedzein-png/Study-Os/actions/runs/51789335266). All shown statistics are synthetic sample workspace data from the test, not usage metrics.
 
 ## Try it without installation
 
