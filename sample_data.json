@@ -1,0 +1,23 @@
+{
+  "name": "Learning science • sample",
+  "sources": [
+    {
+      "title": "Active recall",
+      "content": "Active recall is the practice of retrieving information from memory instead of rereading it. A useful exercise is to close a textbook and explain a concept in your own words. Checking your answer against the source identifies gaps in understanding. Retrieval practice works best when feedback corrects mistakes before they become habits."
+    },
+    {
+      "title": "Spaced practice",
+      "content": "Spaced practice distributes study sessions across time rather than concentrating them into a single session. A review schedule can bring difficult material back sooner while delaying material that is remembered easily. A flashcard should ask one clear question with an answer that can be checked. Review intervals are estimates, not guarantees of long-term retention."
+    },
+    {
+      "title": "Working with evidence",
+      "content": "A source-grounded answer connects a claim to a passage in the original learning material. Source references allow students to check whether an explanation accurately represents the available evidence. Keyword retrieval finds passages with overlapping terms, but it can miss synonyms or related concepts. A careful learner verifies important claims rather than treating generated summaries as authoritative."
+    }
+  ],
+  "notes": "# Learning science — sample notebook\n\n## Learn\nExplain an idea from memory, then compare your explanation with the source.\n\n## Review\nCreate short questions and revisit the difficult ones sooner.\n\n## Verify\nOpen cited sources before relying on a study summary.\n\nThis is original illustrative material, not a research literature review.",
+  "cards": [
+    {"front": "What makes active recall different from rereading?", "back": "Active recall requires retrieving information from memory without looking at the source."},
+    {"front": "What does spaced practice distribute across time?", "back": "Study and review sessions."},
+    {"front": "Why should you open the cited source?", "back": "To verify whether the answer accurately reflects the source evidence."}
+  ]
+}

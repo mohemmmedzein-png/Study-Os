@@ -3,6 +3,7 @@ from contextlib import contextmanager, asynccontextmanager
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import io
+import math
 import json
 import os
 import re
@@ -72,7 +73,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="StudyOS", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="StudyOS", version="0.2.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 @app.middleware("http")
@@ -123,15 +124,30 @@ def passages(sources):
 
 
 def relevant(sources, query="", limit=8):
-    chunks = list(passages(sources))
+    chunks = list(dict.fromkeys(passages(sources)))
+    if not chunks:
+        return []
+    tokens = [words(p[2]) for p in chunks]
+    df = Counter(w for row in tokens for w in set(row))
     terms = set(words(query))
     if terms:
-        chunks.sort(key=lambda p: len(terms.intersection(words(p[2]))), reverse=True)
-        chunks = [p for p in chunks if terms.intersection(words(p[2]))]
-    else:
-        freqs = Counter(w for _, _, t in chunks for w in set(words(t)))
-        chunks.sort(key=lambda p: sum(freqs[w] for w in set(words(p[2]))) / (len(set(words(p[2]))) or 1), reverse=True)
-    return list(dict.fromkeys(chunks))[:limit]
+        # BM25-style frequency saturation with inverse document frequency.
+        average = sum(map(len, tokens)) / len(tokens) or 1
+        def score(i):
+            counts = Counter(tokens[i])
+            normalizer = 1.2 * (0.25 + 0.75 * len(tokens[i]) / average)
+            value = 0.0
+            for term in terms:
+                frequency = counts[term]
+                if frequency:
+                    idf = math.log(1 + (len(chunks) - df[term] + 0.5) / (df[term] + 0.5))
+                    value += idf * frequency * 2.2 / (frequency + normalizer)
+            return value
+        ranked = sorted(range(len(chunks)), key=score, reverse=True)
+        return [chunks[i] for i in ranked if score(i) > 0][:limit]
+    # Notes rank representative passages, not just the longest sentences.
+    ranked = sorted(range(len(chunks)), key=lambda i: sum(df[w] for w in set(tokens[i])) / (len(set(tokens[i])) or 1), reverse=True)
+    return [chunks[i] for i in ranked[:limit]]
 
 
 def provider():
@@ -230,6 +246,27 @@ def dashboard():
         days = [(datetime.now(timezone.utc).date() - timedelta(days=i)).isoformat() for i in reversed(range(7))]
         activity = {r["day"]: r["n"] for r in c.execute("SELECT substr(reviewed, 1, 10) day, COUNT(*) n FROM reviews GROUP BY day")}
         return {"subjects": subjects, "stats": stats, "activity": [{"date": d, "count": activity.get(d, 0)} for d in days]}
+
+
+@app.post("/api/sample", status_code=201)
+def load_sample():
+    """Insert original sample material once, without changing an existing subject."""
+    sample = json.loads((ROOT / "sample_data.json").read_text(encoding="utf-8"))
+    with db() as c:
+        row = c.execute("INSERT OR IGNORE INTO subjects(name,created) VALUES(?,?)",
+                        (sample["name"], now()))
+        if not row.rowcount:
+            existing = c.execute("SELECT id FROM subjects WHERE name=?", (sample["name"],)).fetchone()
+            return {"id": existing[0], "created": False}
+        sid = row.lastrowid
+        for item in sample["sources"]:
+            c.execute("INSERT INTO sources(subject_id,title,content,created) VALUES(?,?,?,?)",
+                      (sid,item["title"],item["content"],now()))
+        c.execute("INSERT INTO notes VALUES(?,?,?)",(sid,sample["notes"],now()))
+        for card in sample["cards"]:
+            c.execute("INSERT INTO cards(subject_id,front,back,due) VALUES(?,?,?,?)",
+                      (sid,card["front"],card["back"],now()))
+        return {"id":sid,"created":True}
 
 
 @app.post("/api/subjects", status_code=201)

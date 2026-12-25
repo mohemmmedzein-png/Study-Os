@@ -6,17 +6,26 @@ Maintainer: Mohammed Zein
 
 StudyOS turns your own textbooks, lecture transcripts and notes into a searchable subject library, editable notebooks and active-recall flashcards. It works without a cloud account or AI key. Configure an OpenAI-compatible endpoint if you want synthesized notes and a source-grounded AI tutor.
 
-> **Status:** v0.1.0 — working MVP. This is a single-user application designed for your own computer, not a hosted multi-user service.
+> **Status:** v0.2.0 — working MVP with a standalone browser demo. This is a single-user application designed for your own computer, not a hosted multi-user service.
+
+## Try it without installation
+
+Download [the standalone demo](docs/index.html) using GitHub's **Download raw file** button, then open it in a modern browser. It starts with original sample learning materials, notes and cards. Try the notebook, evidence search and review queue; use **Reset demo** on the dashboard to restore the sample.
+
+The demo uses the same UI with a browser-only storage adapter. It is deliberately sandboxed from the Python app: changes stay in browser storage (or memory if storage is unavailable). It makes no network requests and does not use an AI provider or extract PDFs. Do not use it for important notes unless you export them.
+
+**Hosting the demo:** the repository's `docs/` directory is ready for GitHub Pages. Enable Pages in repository settings, choose **Deploy from a branch**, select `main` and `/docs`, then use the published URL provided by GitHub. The demo works as a static page and never needs a backend or secret.
 
 ## Features
 
 - **Dashboard:** subject, source, flashcard and due-review counts; seven-day review activity.
 - **Knowledge library:** create subjects, paste text or import text-based PDFs and UTF-8 TXT, MD, SRT and VTT files.
 - **Notebook:** generate extractive master/revision drafts, edit them, save locally and export Markdown.
-- **Tutor:** keyword-ranked passages with source identifiers; optional generative AI answers with retrieved evidence.
+- **Tutor:** BM25-style keyword-ranked passages with source identifiers; optional generative AI answers with retrieved evidence.
 - **Flashcards:** add manual question/answer cards or generate simple cloze cards from source text.
 - **Spaced practice:** reveal answers, self-rate recall and schedule the next review using an interval/ease heuristic.
 - **Privacy:** local SQLite storage; no cloud service, telemetry or key required in default mode.
+- **Sample workspace:** start with learning-science material and practice the study workflow without uploading anything.
 - **Responsive UI:** a browser-based workspace without a JavaScript build step.
 
 ## Quick start
@@ -54,7 +63,7 @@ If the port is occupied, substitute `8001` in both the command and browser URL. 
 
 ## First study session
 
-1. Create a subject, e.g. Indian Polity.
+1. Create a subject, e.g. Indian Polity, or choose **Try sample workspace** on the empty dashboard. The sample can also be loaded from the library; it never replaces existing notes.
 2. Under **Materials**, paste a lecture transcript or upload a text-based PDF.
 3. Open **Notebook**, generate a draft, edit it and select **Save notes**.
 4. Open **Tutor**, ask a question using relevant words from the material and inspect the retrieved excerpts.
@@ -111,7 +120,16 @@ StudyOS/
 │   └── app.js                   # Client-side interactions
 ├── tests/
 │   └── test_studyos.py          # API regression tests
-├── .github/workflows/ci.yml     # GitHub Actions checks
+├── sample_data.json             # Original sample learning material
+├── demo/demo-api.js             # Browser-only local data adapter
+├── scripts/build_demo.py        # Generate standalone demo
+├── docs/
+│   ├── index.html               # Generated demo, ready for Pages
+│   └── architecture.md          # Architecture and privacy boundaries
+├── .github/workflows/ci.yml     # API, JS and browser tests
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CHANGELOG.md
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── .gitignore
@@ -140,6 +158,7 @@ The machine-readable OpenAPI schema is available locally at `http://127.0.0.1:80
 | Route | Purpose |
 | --- | --- |
 | GET /api/dashboard | Dashboard counts, subjects, activity |
+| POST /api/sample | Load sample workspace without overwriting edits |
 | POST /api/subjects | Create subject |
 | GET /api/subjects/{id} | Subject details |
 | DELETE /api/subjects/{id} | Delete subject and dependent data |
@@ -161,7 +180,7 @@ The app creates `data/studyos.db` at first launch. Stop the server and copy this
 - Uploaded files are converted to text; original PDF bytes, formatting and images are not retained.
 - File limit: 12 MiB, 300 PDF pages, 240,000 extracted characters per source. Split large books into chapters.
 - Scanned PDFs require external OCR first. The application does not download videos or transcripts automatically.
-- Offline ranking is a simple keyword / frequency heuristic, not semantic search. The note generator only processes selected passages, not an exhaustive textbook summary.
+- Offline retrieval uses a BM25-style keyword score with term-frequency saturation and inverse passage frequency; it is not semantic search. The note generator only processes selected passages, not an exhaustive textbook summary.
 - Each subject has one editable notebook. Export Markdown if you want separate master and revision copies.
 - Review ratings are self-reported, not independently graded. The schedule is a lightweight heuristic, not the full FSRS or SM-2 algorithm.
 - Deletion is permanent. Removing a source does not rewrite existing notes or cards. Deleting a card also removes its review history.
@@ -178,13 +197,32 @@ python -m unittest discover -s tests -v
 
 If you use Windows without environment activation, substitute `.\.venv\Scripts\python.exe` for `python`. On macOS/Linux use `.venv/bin/python`.
 
-The tests use temporary databases and mock the configured AI provider. They cover source import (including a real text-bearing PDF), notes, retrieval, card generation, reviews, deletion, validation and basic cross-origin restrictions. GitHub Actions runs these tests with Python 3.11 and 3.12 and syntax-checks the JavaScript. A full browser smoke test is a useful next contribution.
+The tests use temporary databases and mock the configured AI provider. They cover source import (including a real text-bearing PDF), notes, retrieval, sample loading, card generation, reviews, deletion, validation and basic cross-origin restrictions. GitHub Actions runs the API tests on Python 3.11 and 3.12, the browser-data adapter tests on Node.js, checks that the demo is up to date, and exercises both the server and standalone demo in Chromium. Browser test screenshots are uploaded as CI artifacts.
+
+Run the JavaScript and demo checks locally with Node.js 22+ and Python:
+
+```bash
+node --test tests/demo.test.cjs
+python scripts/build_demo.py --check
+```
+
+Optional local browser tests:
+
+```bash
+python -m pip install "playwright>=1.49,<2"
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+See the [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md).
 
 Issues and pull requests are welcome. Please include reproduction steps, the expected and actual behaviour, and relevant test coverage. For feature proposals, open an issue before making large changes.
 
 ### Roadmap
 
-- [ ] Browser end-to-end tests and accessibility audit
+- [x] Browser-only demo and sample workspace
+- [x] Chromium smoke-test workflow
+- [ ] Manual accessibility audit and expanded browser coverage
 - [ ] Robust typed AI-provider adapters and citation validation
 - [ ] Semantic retrieval and document-level coverage
 - [ ] Multiple notebooks per subject and Markdown rendering

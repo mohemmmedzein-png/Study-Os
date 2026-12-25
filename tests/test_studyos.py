@@ -81,6 +81,30 @@ class StudyOSTest(unittest.TestCase):
         self.assertEqual(got.status_code, 201, got.text)
         self.assertIn("[Page 1]", self.client.get(f"/api/sources/{got.json()['id']}").json()["content"])
 
+    def test_sample_is_idempotent_and_preserves_edits(self):
+        sample = self.client.post("/api/sample").json()
+        self.assertTrue(sample["created"])
+        sid = sample["id"]
+        detail = self.client.get(f"/api/subjects/{sid}").json()
+        self.assertEqual(len(detail["sources"]), 3)
+        self.assertEqual(len(detail["cards"]), 3)
+        self.client.put(f"/api/subjects/{sid}/notes", json={"content":"My own edit"})
+        again = self.client.post("/api/sample").json()
+        self.assertFalse(again["created"])
+        self.assertEqual(again["id"], sid)
+        self.assertEqual(self.client.get(f"/api/subjects/{sid}").json()["notes"], "My own edit")
+        self.assertEqual(self.client.get("/api/dashboard").json()["stats"]["subjects"], 2)
+
+    def test_retrieval_ranks_distinctive_terms(self):
+        sources = [
+            {"id": 1, "title": "General", "content": "Study methods are helpful when learning new information and revising notes."},
+            {"id": 2, "title": "Specific", "content": "Retrieval practice strengthens recall and helps a learner identify gaps in knowledge."},
+            {"id": 3, "title": "General 2", "content": "A study notebook helps organise information into manageable subject areas."},
+        ]
+        self.assertEqual(studyos.relevant(sources, "retrieval practice")[0][0], 2)
+        self.assertEqual(studyos.relevant(sources, "unrelatedkeyword"), [])
+        self.assertTrue(studyos.relevant(sources, ""))
+
     def test_static_frontend(self):
         for route in ["/", "/static/app.js", "/static/styles.css"]:
             result = self.client.get(route)
